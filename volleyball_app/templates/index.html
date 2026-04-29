@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VolleyStats</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header class="top-nav">
+    <div class="brand">
+      VolleyStats
+      <small>Sideline Analytics</small>
+    </div>
+    <div class="top-nav-right">
+      <span id="match-meta">Match Day Dashboard</span>
+      <button id="start-match-btn" class="primary-btn" type="button">New Match</button>
+    </div>
+  </header>
+
+  <div class="toast-wrap">
+    <div id="error-toast" class="toast"></div>
+  </div>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="live" type="button">Live Play</button>
+      <button class="tab-btn" data-tab="by-set" type="button">By Set</button>
+      <button class="tab-btn" data-tab="match-total" type="button">Match Total</button>
+      <button class="tab-btn" data-tab="results" type="button">Match Results</button>
+      <button class="tab-btn" data-tab="export" type="button">Roster Export</button>
+    </div>
+
+    <section id="screen-live" class="screen active">
+      <div class="live-layout">
+        <section class="card">
+          <p class="card-label">Roster</p>
+          <form id="add-player-form" class="toolbar">
+            <input id="player-name" type="text" placeholder="Player name" required>
+            <input id="player-number" type="number" min="1" placeholder="Jersey #" required>
+            <button class="outline-btn" type="submit">Add</button>
+          </form>
+          <div id="roster-list" class="roster-list"></div>
+        </section>
+
+        <section class="card">
+          <div class="input-header">
+            <div id="selected-player" class="selected-player">Select Player</div>
+            <div class="toolbar-right">
+              <span id="set-badge" class="set-badge">SET -</span>
+              <button id="next-set-btn" class="outline-btn" type="button">Next Set →</button>
+              <button id="end-match-btn" class="outline-btn" type="button">End Match</button>
+              <button id="undo-btn" class="danger-outline-btn" type="button">↩ Undo Last</button>
+            </div>
+          </div>
+          <p id="last-action-label" class="mini">Last: No actions yet</p>
+          <div class="toolbar">
+            <button id="toggle-action-log" class="outline-btn" type="button">📋 Action Log</button>
+          </div>
+          <div id="action-log-panel" class="card action-log-panel hidden">
+            <p class="card-label">Recent Actions</p>
+            <div id="action-log-list" class="action-log-list"></div>
+          </div>
+
+          <div class="stat-groups">
+            <article class="stat-card offense">
+              <p class="card-label">Offense</p>
+              <div class="stat-buttons">
+                <button type="button" class="stat-button b-success" data-stat="kills">
+                  <span class="stat-title">Kill</span>
+                  <span class="stat-value" data-value-for="kills">0</span>
+                </button>
+                <button type="button" class="stat-button b-danger" data-stat="attack_errors">
+                  <span class="stat-title">Attack Error</span>
+                  <span class="stat-value" data-value-for="attack_errors">0</span>
+                </button>
+                <button type="button" class="stat-button b-warning" data-stat="attacks">
+                  <span class="stat-title">Attempt</span>
+                  <span class="stat-value" data-value-for="attacks">0</span>
+                </button>
+                <button type="button" class="stat-button b-primary" data-stat="assists">
+                  <span class="stat-title">Assist</span>
+                  <span class="stat-value" data-value-for="assists">0</span>
+                </button>
+              </div>
+              <p id="offense-total-attempts" class="subnote">Total Attempts: 0</p>
+              <p id="offense-efficiency" class="subnote">Efficiency: —</p>
+            </article>
+
+            <article class="stat-card defense">
+              <p class="card-label">Defense</p>
+              <div class="stat-buttons">
+                <button type="button" class="stat-button b-primary" data-stat="digs">
+                  <span class="stat-title">Dig</span>
+                  <span class="stat-value" data-value-for="digs">0</span>
+                </button>
+                <button type="button" class="stat-button b-purple" data-stat="solo_blocks">
+                  <span class="stat-title">Solo Block</span>
+                  <span class="stat-value" data-value-for="solo_blocks">0</span>
+                </button>
+                <button type="button" class="stat-button b-primary-dark" data-stat="assist_blocks">
+                  <span class="stat-title">Assist Block</span>
+                  <span class="stat-value" data-value-for="assist_blocks">0</span>
+                </button>
+                <button type="button" class="stat-button b-danger" data-stat="block_errors">
+                  <span class="stat-title">BLOCK ERROR</span>
+                  <span class="stat-value" data-value-for="block_errors">0</span>
+                </button>
+              </div>
+              <p id="defense-total-attempts" class="subnote">Total Block Attempts: 0</p>
+              <p id="defense-efficiency" class="subnote">Block Efficiency: —</p>
+            </article>
+
+            <article class="stat-card serving">
+              <p class="card-label">Serving</p>
+              <div class="stat-buttons">
+                <button type="button" class="stat-button b-success" data-stat="aces">
+                  <span class="stat-title">Ace</span>
+                  <span class="stat-value" data-value-for="aces">0</span>
+                </button>
+                <button type="button" class="stat-button b-danger" data-stat="serve_errors">
+                  <span class="stat-title">Serve Error</span>
+                  <span class="stat-value" data-value-for="serve_errors">0</span>
+                </button>
+                <button type="button" class="stat-button b-warning" data-stat="serve_attempts">
+                  <span class="stat-title">Attempt</span>
+                  <span class="stat-value" data-value-for="serve_attempts">0</span>
+                </button>
+              </div>
+              <p id="serving-total-attempts" class="subnote">Total Serve Attempts: 0</p>
+              <p id="serving-ace-pct" class="subnote">Ace %: —</p>
+            </article>
+
+            <article class="stat-card reception">
+              <p class="card-label">Reception</p>
+              <div class="stat-buttons">
+                <button type="button" class="stat-button b-success" data-stat="pass_3">
+                  <span class="stat-title">Pass 3</span>
+                  <span class="stat-value" data-value-for="pass_3">0</span>
+                </button>
+                <button type="button" class="stat-button b-primary" data-stat="pass_2">
+                  <span class="stat-title">Pass 2</span>
+                  <span class="stat-value" data-value-for="pass_2">0</span>
+                </button>
+                <button type="button" class="stat-button b-warning" data-stat="pass_1">
+                  <span class="stat-title">Pass 1</span>
+                  <span class="stat-value" data-value-for="pass_1">0</span>
+                </button>
+                <button type="button" class="stat-button b-danger" data-stat="pass_0">
+                  <span class="stat-title">Pass 0</span>
+                  <span class="stat-value" data-value-for="pass_0">0</span>
+                </button>
+              </div>
+            </article>
+          </div>
+
+          <div class="card" style="margin-top: 0.8rem;">
+            <p class="card-label">Current Set Mini-Scoreboard</p>
+            <table class="scoreboard-table">
+              <thead>
+                <tr>
+                  <th>Player</th>
+                  <th>Kills</th>
+                  <th>Errors</th>
+                  <th>Attempts</th>
+                  <th>Efficiency</th>
+                </tr>
+              </thead>
+              <tbody id="mini-scoreboard-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="screen-dashboard" class="screen">
+      <section class="card">
+        <div id="set-pills" class="set-pills"></div>
+        <table id="dashboard-table" class="stats-table"></table>
+      </section>
+
+      <section class="card" style="margin-top: 0.9rem;">
+        <p class="card-label">Performance Metrics</p>
+        <table id="metrics-table" class="stats-table"></table>
+      </section>
+
+      <section class="card" style="margin-top: 0.9rem;">
+        <p class="card-label">Roster Export</p>
+        <div class="toolbar">
+          <button id="export-btn" class="primary-btn" type="button">Download CSV</button>
+          <span class="dim">Includes every set plus total rows per player.</span>
+        </div>
+      </section>
+
+      <section id="match-results-panel" class="card hidden" style="margin-top: 0.9rem;">
+        <p class="card-label">Match Results</p>
+        <table id="match-results-table" class="stats-table"></table>
+      </section>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
